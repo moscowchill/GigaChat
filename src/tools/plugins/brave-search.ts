@@ -13,6 +13,7 @@ import { ToolPlugin, PluginTool, PluginContext } from './types.js'
 import { createLogger } from '../../utils/logger.js'
 import { extractReadableContent, htmlToMarkdown, truncateText } from './brave-search-utils.js'
 import { fetchPublicPage } from './safe-fetch.js'
+import { githubRawUrl } from './github-raw.js'
 
 const logger = createLogger({ plugin: 'brave-search' })
 
@@ -265,7 +266,9 @@ async function runWebFetch(params: FetchParams): Promise<FetchResult> {
 
   const start = Date.now()
 
-  const res = await fetchPublicPage(urlString, DEFAULT_TIMEOUT_MS)
+  // GitHub file pages hide the code from text extraction; read the raw file.
+  const fetchUrl = githubRawUrl(urlString) ?? urlString
+  const res = await fetchPublicPage(fetchUrl, DEFAULT_TIMEOUT_MS)
   const contentType = res.contentType
   const body = res.body
   const finalUrl = res.url !== urlString ? res.url : undefined
